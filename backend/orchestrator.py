@@ -1,7 +1,7 @@
 import asyncio
 import json
 from anthropic import AsyncAnthropic
-from models import PlanRequest, AgentPlan
+from models import PlanRequest, AgentPlan, _format_notes_block
 from agents.budget import BudgetAgent
 from agents.authentic import AuthenticAgent
 from agents.adventure import AdventureAgent
@@ -99,7 +99,7 @@ async def stream_plan(request: PlanRequest):
     async def run_agent(vibe: str) -> None:
         try:
             agent = AGENT_REGISTRY[vibe]()
-            plan = await agent.plan(request.destination, request.start_date, request.end_date)
+            plan = await agent.plan(request.destination, request.start_date, request.end_date, request.notes)
             await queue.put(("success", vibe, plan))
         except Exception as exc:
             await queue.put(("error", vibe, str(exc)))
@@ -172,7 +172,8 @@ async def stream_plan(request: PlanRequest):
                     f"Study each plan and its critique carefully. Build the perfect itinerary by combining "
                     f"the best elements from across all the drafts — corrected, enriched, and sequenced "
                     f"for a real traveller.\n\n"
-                    f"{plans_with_critiques}"
+                    + (f"{_format_notes_block(request.notes)}\n\n" if request.notes else "")
+                    + f"{plans_with_critiques}"
                 ),
             }
         ],

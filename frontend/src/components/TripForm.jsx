@@ -17,6 +17,7 @@ export default function TripForm({ onSubmit }) {
   const [startDate, setStartDate] = useState(nextWeek)
   const [endDate, setEndDate] = useState(twoWeeks)
   const [selectedVibes, setSelectedVibes] = useState(ALL_VIBES.map(v => v.id))
+  const [notes, setNotes] = useState('')
 
   const toggleVibe = (id) => {
     setSelectedVibes(prev =>
@@ -27,7 +28,7 @@ export default function TripForm({ onSubmit }) {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!destination.trim() || selectedVibes.length === 0) return
-    onSubmit({ destination: destination.trim(), startDate, endDate, vibes: selectedVibes })
+    onSubmit({ destination: destination.trim(), startDate, endDate, vibes: selectedVibes, notes: notes.trim() })
   }
 
   return (
@@ -106,6 +107,24 @@ export default function TripForm({ onSubmit }) {
                 </button>
               )
             })}
+          </div>
+        </div>
+
+        {/* Travel notes */}
+        <div>
+          <label className="block text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">
+            Travel notes 📝{' '}
+            <span className="font-normal normal-case text-slate-400">(optional)</span>
+          </label>
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value.slice(0, 500))}
+            placeholder="e.g. travelling with a toddler, vegetarian, hate early mornings, must see street art, allergic to shellfish…"
+            rows={3}
+            className="w-full border-2 border-slate-200 rounded-2xl px-5 py-3.5 text-sm font-medium text-slate-700 placeholder-slate-300 focus:outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 transition-all resize-none"
+          />
+          <div className={`text-right text-xs mt-1 ${notes.length >= 450 ? 'text-orange-400' : 'text-slate-300'}`}>
+            {notes.length} / 500
           </div>
         </div>
 

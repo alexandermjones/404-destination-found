@@ -11,6 +11,7 @@ export async function streamPlan(request, callbacks) {
       start_date: request.startDate,
       end_date: request.endDate,
       vibes: request.vibes,
+      notes: request.notes || null,
     }),
   })
 

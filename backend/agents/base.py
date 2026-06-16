@@ -1,7 +1,6 @@
 import json
-import os
 from anthropic import AsyncAnthropic
-from models import AgentPlan, DayActivity
+from models import AgentPlan, DayActivity, _format_notes_block
 
 client = AsyncAnthropic()  # reads ANTHROPIC_API_KEY from env at request time
 
@@ -32,8 +31,17 @@ class BaseAgent:
         self.vibe = vibe
         self.vibe_description = vibe_description
 
-    async def plan(self, destination: str, start_date, end_date) -> AgentPlan:
+    async def plan(self, destination: str, start_date, end_date, notes: str | None = None) -> AgentPlan:
         num_days = (end_date - start_date).days + 1
+
+        user_content = (
+            f"Plan a {num_days}-day {self.vibe} trip to {destination} "
+            f"from {start_date} to {end_date}. "
+            f"Provide one entry per day (days 1 through {num_days})."
+        )
+
+        if notes:
+            user_content += f"\n\n{_format_notes_block(notes)}"
 
         response = await client.messages.create(
             model="claude-haiku-4-5-20251001",
@@ -50,16 +58,7 @@ class BaseAgent:
                     "cache_control": {"type": "ephemeral"},
                 },
             ],
-            messages=[
-                {
-                    "role": "user",
-                    "content": (
-                        f"Plan a {num_days}-day {self.vibe} trip to {destination} "
-                        f"from {start_date} to {end_date}. "
-                        f"Provide one entry per day (days 1 through {num_days})."
-                    ),
-                }
-            ],
+            messages=[{"role": "user", "content": user_content}],
         )
 
         raw = response.content[0].text.strip()
