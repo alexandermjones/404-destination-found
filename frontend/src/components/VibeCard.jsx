@@ -1,16 +1,20 @@
 const VIBE_STYLES = {
-  budget:    { emoji: '💸', label: 'Budget',         accent: 'border-l-green-400',  header: 'bg-green-50',   headerText: 'text-green-700',  badge: 'bg-green-500', dot: 'bg-green-400' },
-  authentic: { emoji: '🏛️', label: 'Authentic Local', accent: 'border-l-amber-400',  header: 'bg-amber-50',   headerText: 'text-amber-700',  badge: 'bg-amber-500', dot: 'bg-amber-400' },
-  adventure: { emoji: '🧗', label: 'Adventure',       accent: 'border-l-orange-400', header: 'bg-orange-50',  headerText: 'text-orange-700', badge: 'bg-orange-500', dot: 'bg-orange-400' },
-  luxury:    { emoji: '✨', label: 'Luxury',          accent: 'border-l-violet-400', header: 'bg-violet-50',  headerText: 'text-violet-700', badge: 'bg-violet-500', dot: 'bg-violet-400' },
-  foodie:    { emoji: '🍜', label: 'Foodie',          accent: 'border-l-pink-400',   header: 'bg-pink-50',    headerText: 'text-pink-700',   badge: 'bg-pink-500', dot: 'bg-pink-400' },
+  budget:         { emoji: '💸', label: 'Shoestring Sherpa',  accent: 'border-l-green-400',   header: 'bg-green-50',   headerText: 'text-green-700',   badge: 'bg-green-500',   dot: 'bg-green-400'   },
+  authentic:      { emoji: '🏛️', label: 'Local Whisperer',   accent: 'border-l-amber-400',   header: 'bg-amber-50',   headerText: 'text-amber-700',   badge: 'bg-amber-500',   dot: 'bg-amber-400'   },
+  adventure:      { emoji: '🧗', label: 'Adrenaline Junkie', accent: 'border-l-orange-400',  header: 'bg-orange-50',  headerText: 'text-orange-700',  badge: 'bg-orange-500',  dot: 'bg-orange-400'  },
+  luxury:         { emoji: '✨', label: 'Champagne Dreams',  accent: 'border-l-violet-400',  header: 'bg-violet-50',  headerText: 'text-violet-700',  badge: 'bg-violet-500',  dot: 'bg-violet-400'  },
+  foodie:         { emoji: '🍜', label: 'Stomach First',     accent: 'border-l-pink-400',    header: 'bg-pink-50',    headerText: 'text-pink-700',    badge: 'bg-pink-500',    dot: 'bg-pink-400'    },
+  urban_explorer: { emoji: '🔍', label: 'City Detective',    accent: 'border-l-sky-400',     header: 'bg-sky-50',     headerText: 'text-sky-700',     badge: 'bg-sky-500',     dot: 'bg-sky-400'     },
+  nature:         { emoji: '🌿', label: 'Wild Child',        accent: 'border-l-emerald-400', header: 'bg-emerald-50', headerText: 'text-emerald-700', badge: 'bg-emerald-500', dot: 'bg-emerald-400' },
+  history:        { emoji: '⏳', label: 'Time Traveller',    accent: 'border-l-yellow-400',  header: 'bg-yellow-50',  headerText: 'text-yellow-700',  badge: 'bg-yellow-500',  dot: 'bg-yellow-400'  },
+  nightlife:      { emoji: '🦉', label: 'Night Owl',         accent: 'border-l-purple-400',  header: 'bg-purple-50',  headerText: 'text-purple-700',  badge: 'bg-purple-500',  dot: 'bg-purple-400'  },
 }
 
 export default function VibeCard({ vibe, status }) {
   const style = VIBE_STYLES[vibe] ?? VIBE_STYLES.budget
   const isLoading = status === 'loading'
-  const isError = status === 'error'
-  const plan = typeof status === 'object' ? status : null
+  const isError   = status === 'error'
+  const plan      = typeof status === 'object' ? status : null
 
   return (
     <div className={`bg-white rounded-2xl border border-slate-200 border-l-4 ${style.accent} shadow-sm overflow-hidden flex flex-col`}>

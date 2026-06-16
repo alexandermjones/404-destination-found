@@ -1,6 +1,6 @@
 import json
 from anthropic import AsyncAnthropic
-from models import AgentPlan, DayActivity, _format_notes_block
+from models import AgentPlan, DayActivity, _format_notes_block, TRAVEL_STYLE_CONTEXT
 
 client = AsyncAnthropic()  # reads ANTHROPIC_API_KEY from env at request time
 
@@ -31,7 +31,14 @@ class BaseAgent:
         self.vibe = vibe
         self.vibe_description = vibe_description
 
-    async def plan(self, destination: str, start_date, end_date, notes: str | None = None) -> AgentPlan:
+    async def plan(
+        self,
+        destination: str,
+        start_date,
+        end_date,
+        notes: str | None = None,
+        travel_style: str | None = None,
+    ) -> AgentPlan:
         num_days = (end_date - start_date).days + 1
 
         user_content = (
@@ -39,6 +46,9 @@ class BaseAgent:
             f"from {start_date} to {end_date}. "
             f"Provide one entry per day (days 1 through {num_days})."
         )
+
+        if travel_style and travel_style in TRAVEL_STYLE_CONTEXT:
+            user_content += f"\n\nTravel party: {TRAVEL_STYLE_CONTEXT[travel_style]}."
 
         if notes:
             user_content += f"\n\n{_format_notes_block(notes)}"

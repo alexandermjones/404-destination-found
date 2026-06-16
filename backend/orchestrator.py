@@ -1,12 +1,16 @@
 import asyncio
 import json
 from anthropic import AsyncAnthropic
-from models import PlanRequest, AgentPlan, _format_notes_block
+from models import PlanRequest, AgentPlan, _format_notes_block, TRAVEL_STYLE_CONTEXT
 from agents.budget import BudgetAgent
 from agents.authentic import AuthenticAgent
 from agents.adventure import AdventureAgent
 from agents.luxury import LuxuryAgent
 from agents.foodie import FoodieAgent
+from agents.urban_explorer import UrbanExplorerAgent
+from agents.nature import NatureAgent
+from agents.history import HistoryAgent
+from agents.nightlife import NightlifeAgent
 
 client = AsyncAnthropic()
 
@@ -16,6 +20,10 @@ AGENT_REGISTRY = {
     "adventure": AdventureAgent,
     "luxury": LuxuryAgent,
     "foodie": FoodieAgent,
+    "urban_explorer": UrbanExplorerAgent,
+    "nature": NatureAgent,
+    "history": HistoryAgent,
+    "nightlife": NightlifeAgent,
 }
 
 CRITIQUE_SYSTEM = """You are a sharp travel fact-checker and critic. You will receive a specialist agent's draft itinerary for a specific destination and trip. Your job is to:
@@ -99,7 +107,13 @@ async def stream_plan(request: PlanRequest):
     async def run_agent(vibe: str) -> None:
         try:
             agent = AGENT_REGISTRY[vibe]()
-            plan = await agent.plan(request.destination, request.start_date, request.end_date, request.notes)
+            plan = await agent.plan(
+                request.destination,
+                request.start_date,
+                request.end_date,
+                request.notes,
+                request.travel_style,
+            )
             await queue.put(("success", vibe, plan))
         except Exception as exc:
             await queue.put(("error", vibe, str(exc)))
@@ -137,7 +151,6 @@ async def stream_plan(request: PlanRequest):
         for vibe, result in zip(vibe_list, critique_results)
     }
 
-    # Build the synthesis prompt: initial plans + critiques side by side
     num_days = (request.end_date - request.start_date).days + 1
 
     plans_with_critiques = "\n\n".join(
@@ -150,6 +163,11 @@ async def stream_plan(request: PlanRequest):
         + f"\n\n--- Sonnet critique of {vibe} draft ---\n{critiques[vibe]}"
         for vibe in vibe_list
     )
+
+    # Build travel style context for Opus
+    style_line = ""
+    if request.travel_style and request.travel_style in TRAVEL_STYLE_CONTEXT:
+        style_line = f"Travel party: {TRAVEL_STYLE_CONTEXT[request.travel_style]}.\n\n"
 
     async with client.messages.stream(
         model="claude-opus-4-7",
@@ -169,11 +187,12 @@ async def stream_plan(request: PlanRequest):
                     f"Below are the initial draft plans from {len(plans)} specialist agents for a "
                     f"{num_days}-day trip to {request.destination} ({request.start_date} – {request.end_date}), "
                     f"each followed by a Sonnet fact-check critique.\n\n"
-                    f"Study each plan and its critique carefully. Build the perfect itinerary by combining "
-                    f"the best elements from across all the drafts — corrected, enriched, and sequenced "
-                    f"for a real traveller.\n\n"
+                    f"{style_line}"
                     + (f"{_format_notes_block(request.notes)}\n\n" if request.notes else "")
-                    + f"{plans_with_critiques}"
+                    + "Study each plan and its critique carefully. Build the perfect itinerary by combining "
+                    "the best elements from across all the drafts — corrected, enriched, and sequenced "
+                    f"for a real traveller.\n\n"
+                    f"{plans_with_critiques}"
                 ),
             }
         ],

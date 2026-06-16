@@ -72,7 +72,7 @@ export default function App() {
           </span>
         </h1>
         <p className="text-slate-500 mt-3 text-lg font-medium">
-          Five specialist AIs plan your trip — one perfect itinerary.
+          Nine specialist AIs plan your trip — one perfect itinerary.
         </p>
       </header>
 
