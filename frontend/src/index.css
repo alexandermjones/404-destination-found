@@ -7,3 +7,42 @@
     @apply text-slate-700 min-h-screen;
   }
 }
+
+@media print {
+  @page {
+    margin: 2cm;
+    size: A4 portrait;
+  }
+
+  body {
+    background: white !important;
+    font-size: 11pt;
+    /* Ask browsers to preserve colours for the header strip */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Strip gradient from the itinerary heading strip and keep text readable */
+  .itinerary-header {
+    background: none !important;
+    background-image: none !important;
+    border-bottom: 2px solid #1e293b !important;
+    border-radius: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .itinerary-header * { color: #0f172a !important; }
+
+  /* Strip card chrome from the body */
+  .itinerary-body {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Prevent orphaned day headings */
+  h3, h4 { page-break-after: avoid; break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+}

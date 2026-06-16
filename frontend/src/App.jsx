@@ -60,8 +60,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-100 via-indigo-50 to-violet-100 px-4 py-12">
 
-      {/* Header */}
-      <header className="text-center mb-12">
+      {/* Header — hidden in print */}
+      <header className="text-center mb-12 print:hidden">
         <div className="text-4xl mb-4 flex justify-center gap-3">
           <span>✈️</span><span>🌍</span><span>🏄</span><span>🗺️</span><span>🌅</span>
         </div>
@@ -85,8 +85,8 @@ export default function App() {
       {(phase === 'planning' || phase === 'done') && (
         <div className="max-w-6xl mx-auto space-y-8">
 
-          {/* Trip bar */}
-          <div className="bg-white/80 backdrop-blur-sm border border-white rounded-2xl shadow-sm px-6 py-4 flex items-center justify-between flex-wrap gap-4">
+          {/* Trip bar — hidden in print (FinalItinerary has its own print header) */}
+          <div className="print:hidden bg-white/80 backdrop-blur-sm border border-white rounded-2xl shadow-sm px-6 py-4 flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <span className="text-2xl">📍</span>
               <div>
@@ -112,8 +112,8 @@ export default function App() {
             <StatusBanner emoji="🧠" text="All agents done — Opus is synthesising your perfect trip…" />
           )}
 
-          {/* Vibe cards */}
-          <div className={`grid gap-5 ${
+          {/* Vibe cards — hidden in print */}
+          <div className={`print:hidden grid gap-5 ${
             vibes.length <= 2  ? 'grid-cols-1 sm:grid-cols-2'
             : vibes.length === 3 ? 'grid-cols-1 sm:grid-cols-3'
             : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
@@ -125,13 +125,13 @@ export default function App() {
 
           {/* Error */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-red-700 text-sm font-medium">
+            <div className="print:hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-red-700 text-sm font-medium">
               ⚠️ {error}
             </div>
           )}
 
           {/* Synthesis */}
-          <FinalItinerary text={synthesis} isStreaming={isSynthesizing} />
+          <FinalItinerary text={synthesis} isStreaming={isSynthesizing} tripInfo={tripInfo} />
         </div>
       )}
     </div>
@@ -140,7 +140,7 @@ export default function App() {
 
 function StatusBanner({ emoji, text }) {
   return (
-    <div className="flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-white rounded-2xl px-5 py-3 shadow-sm">
+    <div className="print:hidden flex items-center gap-3 bg-white/70 backdrop-blur-sm border border-white rounded-2xl px-5 py-3 shadow-sm">
       <span className="text-xl animate-bounce">{emoji}</span>
       <span className="text-slate-600 font-medium text-sm">{text}</span>
       <Spinner />
